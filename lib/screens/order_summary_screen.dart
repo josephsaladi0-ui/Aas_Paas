@@ -1,20 +1,16 @@
 import 'package:aas_paas/models/product.dart';
+import 'package:aas_paas/providers/cart_provider.dart';
 import 'package:aas_paas/screens/order_placed_pop.dart';
 import 'package:flutter/material.dart';
 import 'package:aas_paas/theme/app_theme.dart';
+import 'package:provider/provider.dart';
 
-class OrderSummaryScreen extends StatefulWidget {
-  final Product product;
-  const OrderSummaryScreen({super.key, required this.product});
+class OrderSummaryScreen extends StatelessWidget {
+  const OrderSummaryScreen({super.key});
 
-  @override
-  State<OrderSummaryScreen> createState() => _OrderSummaryScreenState();
-}
-
-class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
-  int qty = 1;
   @override
   Widget build(BuildContext context) {
+    final cart = context.watch<CartProvider>();
     return Scaffold(
       backgroundColor: Colors.grey.shade100,
       appBar: AppBar(
@@ -46,7 +42,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ITEMS SECTION
+            // ITEMS SECTION - Loop through all cart items
             Container(
               width: double.infinity,
               padding: EdgeInsets.all(14),
@@ -66,79 +62,99 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                     ),
                   ),
                   SizedBox(height: 12),
-                  Row(
-                    children: [
-                      // product image
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.asset(
-                          widget.product.image,
-                          height: 50,
-                          width: 50,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      SizedBox(width: 12),
-                      // name and price
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              widget.product.name,
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
+                  if (cart.items.isEmpty)
+                    Text('Your cart is empty')
+                  else
+                    Column(
+                      children: cart.items.map((cartItem) {
+                        return Padding(
+                          padding: EdgeInsets.only(bottom: 12),
+                          child: Row(
+                            children: [
+                              // product image
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: Image.asset(
+                                  cartItem.product.image,
+                                  height: 50,
+                                  width: 50,
+                                  fit: BoxFit.cover,
+                                ),
                               ),
-                            ),
-                            Text(
-                              widget.product.price,
-                              style: TextStyle(
-                                color: AppColors.orange,
-                                fontWeight: FontWeight.bold,
+                              SizedBox(width: 12),
+                              // name and price
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      cartItem.product.name,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    Text(
+                                      cartItem.product.price,
+                                      style: TextStyle(
+                                        color: AppColors.orange,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      // quantity selector
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          children: [
-                            GestureDetector(
-                              onTap: () {
-                                if (qty > 1) setState(() => qty--);
-                              },
-                              child: Icon(Icons.remove, size: 16),
-                            ),
-                            SizedBox(width: 10),
-                            Text(
-                              qty.toString(),
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            ),
-                            SizedBox(width: 10),
-                            GestureDetector(
-                              onTap: () => setState(() => qty++),
-                              child: Icon(Icons.add, size: 16),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                              // quantity selector
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: Colors.grey.shade300,
+                                  ),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Row(
+                                  children: [
+                                    GestureDetector(
+                                      onTap: () {
+                                        context
+                                            .read<CartProvider>()
+                                            .decreaseQty(cartItem.product);
+                                      },
+                                      child: Icon(Icons.remove, size: 16),
+                                    ),
+                                    SizedBox(width: 10),
+                                    Text(
+                                      cartItem.quantity.toString(),
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    SizedBox(width: 10),
+                                    GestureDetector(
+                                      onTap: () {
+                                        context
+                                            .read<CartProvider>()
+                                            .increaseQty(cartItem.product);
+                                      },
+                                      child: Icon(Icons.add, size: 16),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
                 ],
               ),
             ),
             SizedBox(height: 10),
-            // ADDRESS SECTION
+            // ADDRESS SECTION (unchanged)
             Container(
               width: double.infinity,
               padding: EdgeInsets.all(14),
@@ -158,8 +174,6 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                     ),
                   ),
                   SizedBox(height: 12),
-
-                  // Home address row
                   Row(
                     children: [
                       Icon(
@@ -200,8 +214,6 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                     ],
                   ),
                   SizedBox(height: 12),
-
-                  // Landmark row
                   Row(
                     children: [
                       Icon(Icons.flag_outlined, size: 20, color: Colors.black),
@@ -238,8 +250,6 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                     ],
                   ),
                   SizedBox(height: 12),
-
-                  // Voice note row
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
@@ -284,7 +294,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
               ),
             ),
             SizedBox(height: 12),
-            // DATE AND COUPON SECTION
+            // DATE AND COUPON SECTION (unchanged)
             Container(
               width: double.infinity,
               padding: EdgeInsets.all(14),
@@ -294,7 +304,6 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
               ),
               child: Column(
                 children: [
-                  // Date row
                   Row(
                     children: [
                       Icon(
@@ -334,8 +343,6 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                   SizedBox(height: 12),
                   Divider(color: Colors.grey.shade300),
                   SizedBox(height: 12),
-
-                  // Coupon row
                   Row(
                     children: [
                       Icon(
@@ -363,7 +370,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
               ),
             ),
             SizedBox(height: 12),
-            // BOOKING FOR SOMEONE ELSE
+            // BOOKING FOR SOMEONE ELSE (unchanged)
             Container(
               width: double.infinity,
               padding: EdgeInsets.all(14),
@@ -390,7 +397,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
               ),
             ),
             SizedBox(height: 12),
-            // PAYMENT SUMMARY
+            // PAYMENT SUMMARY - Using real cart totals
             Container(
               width: double.infinity,
               padding: EdgeInsets.all(14),
@@ -411,8 +418,11 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                   ),
                   SizedBox(height: 12),
                   Divider(color: Colors.grey.shade300),
-                  paymentRow('Total Items', '01'),
-                  paymentRow('Items Total', widget.product.price),
+                  paymentRow('Total Items', cart.totalItemCount.toString()),
+                  paymentRow(
+                    'Items Total',
+                    '₹${cart.totalAmount.toStringAsFixed(2)}',
+                  ),
                   paymentRow('Offer Applied', '-₹50'),
                   paymentRow('Taxes And Fees', '₹50'),
                   Divider(color: Colors.grey.shade300),
@@ -421,7 +431,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                     children: [
                       Text('Ammount To Pay', style: TextStyle(fontSize: 16)),
                       Text(
-                        '₹120',
+                        '₹${(cart.totalAmount + 50 - 50).toStringAsFixed(2)}',
                         style: TextStyle(
                           color: AppColors.darkGreen,
                           fontWeight: FontWeight.bold,
@@ -433,8 +443,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
               ),
             ),
             SizedBox(height: 12),
-
-            // CANCELLATION POLICY
+            // CANCELLATION POLICY (unchanged)
             Text(
               'Cancellation Policy',
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
@@ -448,7 +457,6 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
           ],
         ),
       ),
-
       // PROCEED TO PAY BUTTON
       bottomNavigationBar: Padding(
         padding: EdgeInsets.all(16),
@@ -480,7 +488,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
     );
   }
 
-  // payement method
+  //payement method
   Widget paymentRow(String label, String value) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 4),

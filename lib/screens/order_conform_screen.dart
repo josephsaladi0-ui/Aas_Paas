@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:aas_paas/theme/app_theme.dart';
+import 'package:aas_paas/providers/cart_provider.dart';
 
 class OrderConformScreen extends StatelessWidget {
   const OrderConformScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final cart = context.watch<CartProvider>();
+
     return Scaffold(
       backgroundColor: AppColors.cream,
       appBar: AppBar(
@@ -158,54 +162,72 @@ class OrderConformScreen extends StatelessWidget {
                   Divider(color: Colors.grey.shade300),
                   SizedBox(height: 12),
 
-                  // product row
-                  Row(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.asset(
-                          'assets/products/P_M_01.png',
-                          height: 50,
-                          width: 50,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Amul Tazza Milk',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
+                  // products list - show all cart items
+                  ...cart.items.map((cartItem) {
+                    return Padding(
+                      padding: EdgeInsets.only(bottom: 12),
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.asset(
+                              cartItem.product.image,
+                              height: 50,
+                              width: 50,
+                              fit: BoxFit.cover,
                             ),
-                            Text(
-                              '1 Ltr',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.greyText,
-                              ),
+                          ),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  cartItem.product.name,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                Text(
+                                  cartItem.product.unit,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.greyText,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                cartItem.product.price,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              Text(
+                                'x${cartItem.quantity}',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.greyText,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                      Text(
-                        '₹120',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 16),
+                    );
+                  }).toList(),
+
+                  SizedBox(height: 12),
                   Divider(color: Colors.grey.shade300),
                   SizedBox(height: 12),
 
-                  // total amount
+                  // total amount - real from cart
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -217,7 +239,7 @@ class OrderConformScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '₹120',
+                        '₹${cart.totalAmount.toStringAsFixed(2)}',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 18,
@@ -272,6 +294,7 @@ class OrderConformScreen extends StatelessWidget {
             // continue shopping
             GestureDetector(
               onTap: () {
+                context.read<CartProvider>().clearCart();
                 Navigator.popUntil(context, (route) => route.isFirst);
               },
               child: Text(

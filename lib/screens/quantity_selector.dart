@@ -1,30 +1,30 @@
 import 'package:aas_paas/utils/custom_page_route.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:aas_paas/theme/app_theme.dart';
 import 'package:aas_paas/models/product.dart';
-import 'package:aas_paas/screens/product_detail_screen.dart';
+import 'package:aas_paas/providers/cart_provider.dart';
+import 'package:aas_paas/screens/order_summary_screen.dart';
 
-class QuantitySelector extends StatefulWidget {
+class QuantitySelector extends StatelessWidget {
   final Product product;
 
   const QuantitySelector({super.key, required this.product});
 
   @override
-  State<QuantitySelector> createState() => _QuantitySelectorState();
-}
-
-class _QuantitySelectorState extends State<QuantitySelector> {
-  bool isAdded = false;
-  int qty = 1;
-
-  @override
   Widget build(BuildContext context) {
+    final cart = context.watch<CartProvider>();
+    final index = cart.items.indexWhere(
+      (item) => item.product.name == product.name,
+    );
+    final isAdded = index >= 0;
+    final qty = isAdded ? cart.items[index].quantity : 0;
+
     if (!isAdded) {
       // Show only "Add to Cart" button
       return Container(
         margin: EdgeInsets.only(bottom: 20),
         width: double.infinity,
-
         height: 65,
         child: ElevatedButton(
           style: ElevatedButton.styleFrom(
@@ -34,9 +34,7 @@ class _QuantitySelectorState extends State<QuantitySelector> {
             ),
           ),
           onPressed: () {
-            setState(() {
-              isAdded = true;
-            });
+            context.read<CartProvider>().addToCart(product);
           },
           child: const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -72,11 +70,7 @@ class _QuantitySelectorState extends State<QuantitySelector> {
             // Minus button
             GestureDetector(
               onTap: () {
-                if (qty > 1) {
-                  setState(() {
-                    qty--;
-                  });
-                }
+                context.read<CartProvider>().decreaseQty(product);
               },
               child: Container(
                 height: 45,
@@ -103,11 +97,13 @@ class _QuantitySelectorState extends State<QuantitySelector> {
             const SizedBox(width: 12),
 
             // Plus button
+            // Plus button
             GestureDetector(
               onTap: () {
-                setState(() {
-                  qty++;
-                });
+                print('DEBUG: Plus button tapped');
+                print('DEBUG: Product name = ${product.name}');
+                context.read<CartProvider>().increaseQty(product);
+                print('DEBUG: After increaseQty call');
               },
               child: Container(
                 height: 45,
@@ -126,14 +122,12 @@ class _QuantitySelectorState extends State<QuantitySelector> {
             ),
             Spacer(),
 
-            // Cart button - navigates to Product Detail
+            // Cart button - navigates to Order Summary (the actual cart)
             GestureDetector(
               onTap: () {
                 Navigator.push(
                   context,
-                  CustomPageRoute(
-                    child: ProductDetailScreen(product: widget.product),
-                  ),
+                  CustomPageRoute(child: const OrderSummaryScreen()),
                 );
               },
               child: Container(
