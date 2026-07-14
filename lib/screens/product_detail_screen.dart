@@ -1,8 +1,10 @@
+import 'package:aas_paas/providers/cart_provider.dart';
 import 'package:aas_paas/screens/order_summary_screen.dart';
 import 'package:aas_paas/utils/custom_page_route.dart';
 import 'package:flutter/material.dart';
 import 'package:aas_paas/theme/app_theme.dart';
 import 'package:aas_paas/models/product.dart';
+import 'package:provider/provider.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   final Product product;
@@ -194,7 +196,15 @@ class ProductDetailScreen extends StatelessWidget {
                   ),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
-                onPressed: () {},
+                onPressed: () {
+                  context.read<CartProvider>().addToCart(product);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('${product.name} added to cart'),
+                      duration: const Duration(seconds: 1),
+                    ),
+                  );
+                },
                 child: Text(
                   'Add to Cart',
                   style: TextStyle(
@@ -217,9 +227,7 @@ class ProductDetailScreen extends StatelessWidget {
                 onPressed: () {
                   Navigator.push(
                     context,
-                    CustomPageRoute(
-                      child: OrderSummaryScreen(product: product),
-                    ),
+                    CustomPageRoute(child: OrderSummaryScreen()),
                   );
                 },
                 child: const Text(
