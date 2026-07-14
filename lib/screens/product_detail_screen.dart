@@ -225,6 +225,7 @@ class ProductDetailScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
                 onPressed: () {
+                  context.read<CartProvider>().addToCart(product);
                   Navigator.push(
                     context,
                     CustomPageRoute(child: OrderSummaryScreen()),
