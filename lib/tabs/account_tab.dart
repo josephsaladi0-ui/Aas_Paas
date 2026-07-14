@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:aas_paas/theme/app_theme.dart';
 import 'package:aas_paas/screens/lang_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class AccountTab extends StatefulWidget {
   const AccountTab({super.key});
@@ -11,19 +12,20 @@ class AccountTab extends StatefulWidget {
 }
 
 class _AccountTabState extends State<AccountTab> {
-  String userPhone = '';
+  String userEmail = '';
   String userName = '';
+
   @override
   void initState() {
     super.initState();
     loadUserData();
   }
 
-  void loadUserData() async {
-    final prefs = await SharedPreferences.getInstance();
+  void loadUserData() {
+    User? currentUser = FirebaseAuth.instance.currentUser;
     setState(() {
-      userPhone = prefs.getString('userPhone') ?? 'User';
-      userName = prefs.getString('userName') ?? '';
+      userEmail = currentUser?.email ?? '';
+      userName = currentUser?.displayName ?? '';
     });
   }
 
@@ -47,10 +49,11 @@ class _AccountTabState extends State<AccountTab> {
           ),
           ElevatedButton(
             onPressed: () async {
-              final prefs = await SharedPreferences.getInstance();
-              await prefs.setString('userName', nameController.text);
+              await FirebaseAuth.instance.currentUser?.updateDisplayName(
+                nameController.text.trim(),
+              );
               setState(() {
-                userName = nameController.text;
+                userName = nameController.text.trim();
               });
               Navigator.pop(context);
             },
@@ -65,7 +68,12 @@ class _AccountTabState extends State<AccountTab> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Account', style: TextStyle(fontWeight: FontWeight.bold)),
+        automaticallyImplyLeading: false,
+        backgroundColor: AppColors.darkGreen,
+        title: Text(
+          'Account',
+          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+        ),
         centerTitle: true,
       ),
       body: SafeArea(
@@ -122,7 +130,7 @@ class _AccountTabState extends State<AccountTab> {
                         ),
                         SizedBox(height: 20),
                         Text(
-                          '+91 $userPhone',
+                          userEmail,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -148,11 +156,9 @@ class _AccountTabState extends State<AccountTab> {
                     ),
                   ),
                   onPressed: () async {
-                    // Clear all saved data
+                    await FirebaseAuth.instance.signOut();
                     final prefs = await SharedPreferences.getInstance();
                     await prefs.clear();
-
-                    // Remove all screens and go to Language screen
                     Navigator.pushAndRemoveUntil(
                       context,
                       MaterialPageRoute(builder: (context) => const L_screen()),

@@ -1,10 +1,10 @@
+import 'package:aas_paas/screens/product_detail_screen.dart';
 import 'package:aas_paas/utils/custom_page_route.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:aas_paas/theme/app_theme.dart';
 import 'package:aas_paas/models/product.dart';
 import 'package:aas_paas/providers/cart_provider.dart';
-import 'package:aas_paas/screens/order_summary_screen.dart';
 
 class QuantitySelector extends StatelessWidget {
   final Product product;
@@ -127,7 +127,7 @@ class QuantitySelector extends StatelessWidget {
               onTap: () {
                 Navigator.push(
                   context,
-                  CustomPageRoute(child: const OrderSummaryScreen()),
+                  CustomPageRoute(child: ProductDetailScreen(product: product)),
                 );
               },
               child: Container(

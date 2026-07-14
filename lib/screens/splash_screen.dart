@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:aas_paas/screens/home_screen.dart';
 import 'package:aas_paas/screens/lang_screen.dart';
 import 'package:aas_paas/theme/app_theme.dart';
@@ -17,11 +17,10 @@ class _Sp_screenState extends State<Sp_screen> {
   @override
   void initState() {
     super.initState();
-    Timer(Duration(seconds: 5), () async {
-      final prefs = await SharedPreferences.getInstance();
-      bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
+    Timer(Duration(seconds: 3), () async {
+      User? currentUser = FirebaseAuth.instance.currentUser;
 
-      if (isLoggedIn) {
+      if (currentUser != null) {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => HomeScreen()),
@@ -47,7 +46,6 @@ class _Sp_screenState extends State<Sp_screen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // circle A
                 CircleAvatar(
                   radius: 70,
                   backgroundColor: AppColors.lightGreen,
