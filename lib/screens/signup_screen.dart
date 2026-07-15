@@ -58,9 +58,10 @@ class _SignupScreenState extends State<SignupScreen> {
       await userCredential.user?.updateDisplayName(nameController.text.trim());
 
       if (mounted) {
-        Navigator.pushReplacement(
+        Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(builder: (context) => const HomeScreen()),
+          (route) => false,
         );
       }
     } on FirebaseAuthException catch (e) {

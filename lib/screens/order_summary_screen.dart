@@ -4,10 +4,17 @@ import 'package:aas_paas/screens/order_placed_pop.dart';
 import 'package:flutter/material.dart';
 import 'package:aas_paas/theme/app_theme.dart';
 import 'package:provider/provider.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
-class OrderSummaryScreen extends StatelessWidget {
+class OrderSummaryScreen extends StatefulWidget {
   const OrderSummaryScreen({super.key});
 
+  @override
+  State<OrderSummaryScreen> createState() => _OrderSummaryScreenState();
+}
+
+class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
   @override
   Widget build(BuildContext context) {
     final cart = context.watch<CartProvider>();
@@ -468,12 +475,32 @@ class OrderSummaryScreen extends StatelessWidget {
             ),
             padding: EdgeInsets.symmetric(vertical: 16),
           ),
-          onPressed: () {
-            showDialog(
-              context: context,
-              barrierDismissible: false,
-              builder: (context) => OrderPlacedPopup(),
-            );
+          onPressed: () async {
+            if (cart.items.isEmpty) return;
+
+            final userId = FirebaseAuth.instance.currentUser?.uid;
+
+            await FirebaseFirestore.instance.collection('orders').add({
+              'userId': userId,
+              'items': cart.items.map((item) {
+                return {
+                  'name': item.product.name,
+                  'price': item.product.price,
+                  'quantity': item.quantity,
+                };
+              }).toList(),
+              'totalAmount': cart.totalAmount,
+              'orderDate': FieldValue.serverTimestamp(),
+              'status': 'placed',
+            });
+
+            if (context.mounted) {
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder: (context) => OrderPlacedPopup(),
+              );
+            }
           },
           child: Text(
             'Proceed To Pay',
