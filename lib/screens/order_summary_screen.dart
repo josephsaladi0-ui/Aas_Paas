@@ -477,20 +477,48 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
           onPressed: () async {
             if (cart.items.isEmpty) return;
 
-            final userId = FirebaseAuth.instance.currentUser?.uid;
+            final user = FirebaseAuth.instance.currentUser;
+            final userId = user?.uid;
+            final userName = user?.displayName ?? 'Guest';
 
-            await FirebaseFirestore.instance.collection('orders').add({
-              'userId': userId,
-              'items': cart.items.map((item) {
-                return {
-                  'name': item.product.name,
-                  'price': item.product.price,
-                  'quantity': item.quantity,
-                };
-              }).toList(),
-              'totalAmount': cart.totalAmount,
-              'orderDate': FieldValue.serverTimestamp(),
-              'status': 'placed',
+            final userDocRef = FirebaseFirestore.instance
+                .collection('users')
+                .doc(userId);
+            final newOrderRef = userDocRef.collection('orders').doc();
+
+            await FirebaseFirestore.instance.runTransaction((
+              transaction,
+            ) async {
+              final userSnapshot = await transaction.get(userDocRef);
+
+              int lastNumber = 0;
+              if (userSnapshot.exists) {
+                lastNumber =
+                    (userSnapshot.data()?['lastOrderNumber'] ?? 0) as int;
+              }
+
+              final newNumber = lastNumber + 1;
+              final orderCode = 'A${newNumber.toString().padLeft(3, '0')}';
+
+              transaction.set(userDocRef, {
+                'lastOrderNumber': newNumber,
+              }, SetOptions(merge: true));
+
+              transaction.set(newOrderRef, {
+                'userId': userId,
+                'userName': userName,
+                'orderNumber': orderCode,
+                'items': cart.items.map((item) {
+                  return {
+                    'name': item.product.name,
+                    'price': item.product.price,
+                    'quantity': item.quantity,
+                  };
+                }).toList(),
+                'totalAmount': cart.totalAmount,
+                'orderDate': FieldValue.serverTimestamp(),
+                'status': 'placed',
+              });
             });
 
             if (context.mounted) {

@@ -23,8 +23,9 @@ class OrdersTab extends StatelessWidget {
       ),
       body: StreamBuilder<QuerySnapshot>(
         stream: FirebaseFirestore.instance
+            .collection('users')
+            .doc(userId)
             .collection('orders')
-            .where('userId', isEqualTo: userId)
             .orderBy('orderDate', descending: true)
             .snapshots(),
         builder: (context, snapshot) {
@@ -79,7 +80,7 @@ class OrdersTab extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          dateText,
+                          '${order['orderNumber'] ?? ''}  •  $dateText',
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.greyText,
