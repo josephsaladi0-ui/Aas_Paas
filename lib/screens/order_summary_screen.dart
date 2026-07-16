@@ -484,7 +484,6 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
             final userDocRef = FirebaseFirestore.instance
                 .collection('users')
                 .doc(userId);
-            final newOrderRef = userDocRef.collection('orders').doc();
 
             await FirebaseFirestore.instance.runTransaction((
               transaction,
@@ -500,6 +499,10 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
               final newNumber = lastNumber + 1;
               final orderCode = 'A${newNumber.toString().padLeft(3, '0')}';
 
+              final newOrderRef = userDocRef
+                  .collection('orders')
+                  .doc(orderCode);
+
               transaction.set(userDocRef, {
                 'lastOrderNumber': newNumber,
               }, SetOptions(merge: true));
@@ -507,7 +510,6 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
               transaction.set(newOrderRef, {
                 'userId': userId,
                 'userName': userName,
-                'orderNumber': orderCode,
                 'items': cart.items.map((item) {
                   return {
                     'name': item.product.name,
