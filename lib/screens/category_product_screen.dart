@@ -73,8 +73,7 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                         Expanded(
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(10),
-                            child: Image.asset(
-                              product.image,
+                            child: product.buildImage(
                               fit: BoxFit.cover,
                               width: double.infinity,
                             ),

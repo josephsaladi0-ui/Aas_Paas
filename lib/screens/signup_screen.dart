@@ -17,6 +17,8 @@ class _SignupScreenState extends State<SignupScreen> {
       TextEditingController();
 
   bool isLoading = false;
+  bool hidePassword = true;
+  bool hideConfirmPassword = true;
 
   @override
   void dispose() {
@@ -54,7 +56,6 @@ class _SignupScreenState extends State<SignupScreen> {
             password: passwordController.text.trim(),
           );
 
-      // Save the name to the user's profile
       await userCredential.user?.updateDisplayName(nameController.text.trim());
 
       if (mounted) {
@@ -66,72 +67,231 @@ class _SignupScreenState extends State<SignupScreen> {
       }
     } on FirebaseAuthException catch (e) {
       String message = "Sign up failed";
-      if (e.code == 'email-already-in-use') {
+
+      if (e.code == "email-already-in-use") {
         message = "An account already exists for this email";
-      } else if (e.code == 'weak-password') {
+      } else if (e.code == "weak-password") {
         message = "Password is too weak";
-      } else if (e.code == 'invalid-email') {
-        message = "Invalid email address";
+      } else if (e.code == "invalid-email") {
+        message = "Invalid Email Address";
       }
+
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(message)));
     } finally {
-      if (mounted) setState(() => isLoading = false);
+      if (mounted) {
+        setState(() => isLoading = false);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Sign Up")),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextField(
-              controller: nameController,
-              decoration: const InputDecoration(
-                labelText: "Name",
-                border: OutlineInputBorder(),
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              /// Back Button
+              IconButton(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                icon: const Icon(Icons.arrow_back),
               ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: emailController,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: "Email",
-                border: OutlineInputBorder(),
+
+              const SizedBox(height: 15),
+
+              const Text(
+                "Create Account",
+                style: TextStyle(fontSize: 34, fontWeight: FontWeight.bold),
               ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: passwordController,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: "Password",
-                border: OutlineInputBorder(),
+
+              const SizedBox(height: 5),
+
+              Text(
+                "Create your Aas-Paas account",
+                style: TextStyle(color: Colors.grey.shade600, fontSize: 15),
               ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: confirmPasswordController,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: "Confirm Password",
-                border: OutlineInputBorder(),
+
+              const SizedBox(height: 30),
+
+              buildTextField(
+                controller: nameController,
+                hint: "Full Name",
+                icon: Icons.person_outline,
               ),
-            ),
-            const SizedBox(height: 24),
-            isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : ElevatedButton(
-                    onPressed: signup,
-                    child: const Text("Create Account"),
+
+              const SizedBox(height: 16),
+
+              buildTextField(
+                controller: emailController,
+                hint: "Email Address",
+                icon: Icons.email_outlined,
+                keyboardType: TextInputType.emailAddress,
+              ),
+
+              const SizedBox(height: 16),
+
+              buildPasswordField(
+                controller: passwordController,
+                hint: "Password",
+                hide: hidePassword,
+                onPressed: () {
+                  setState(() {
+                    hidePassword = !hidePassword;
+                  });
+                },
+              ),
+
+              const SizedBox(height: 16),
+
+              buildPasswordField(
+                controller: confirmPasswordController,
+                hint: "Confirm Password",
+                hide: hideConfirmPassword,
+                onPressed: () {
+                  setState(() {
+                    hideConfirmPassword = !hideConfirmPassword;
+                  });
+                },
+              ),
+
+              const SizedBox(height: 15),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.lock_outline,
+                    size: 18,
+                    color: Colors.grey.shade600,
                   ),
-          ],
+                  const SizedBox(width: 5),
+                  Text(
+                    "Secured by Aas-Paas",
+                    style: TextStyle(color: Colors.grey.shade600),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 15),
+
+              SizedBox(
+                width: double.infinity,
+                height: 58,
+                child: ElevatedButton(
+                  onPressed: isLoading ? null : signup,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xff174f1f),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: isLoading
+                      ? const CircularProgressIndicator(color: Colors.white)
+                      : const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              "Create Account",
+                              style: TextStyle(
+                                fontSize: 18,
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            SizedBox(width: 8),
+                            Icon(Icons.arrow_forward, color: Colors.white),
+                          ],
+                        ),
+                ),
+              ),
+
+              const SizedBox(height: 30),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text("Already have an account? "),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.pop(context);
+                    },
+                    child: const Text(
+                      "Login",
+                      style: TextStyle(
+                        color: Color(0xff174f1f),
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 35),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget buildTextField({
+    required TextEditingController controller,
+    required String hint,
+    required IconData icon,
+    TextInputType keyboardType = TextInputType.text,
+  }) {
+    return TextField(
+      controller: controller,
+      keyboardType: keyboardType,
+      decoration: InputDecoration(
+        hintText: hint,
+        prefixIcon: Icon(icon, color: Colors.grey.shade700),
+        filled: true,
+        fillColor: Colors.grey.shade200,
+        contentPadding: const EdgeInsets.symmetric(vertical: 18),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: BorderSide.none,
+        ),
+      ),
+    );
+  }
+
+  Widget buildPasswordField({
+    required TextEditingController controller,
+    required String hint,
+    required bool hide,
+    required VoidCallback onPressed,
+  }) {
+    return TextField(
+      controller: controller,
+      obscureText: hide,
+      decoration: InputDecoration(
+        hintText: hint,
+        prefixIcon: Icon(Icons.lock_outline, color: Colors.grey.shade700),
+        suffixIcon: IconButton(
+          onPressed: onPressed,
+          icon: Icon(
+            hide ? Icons.visibility_off : Icons.visibility,
+            color: Colors.grey,
+          ),
+        ),
+        filled: true,
+        fillColor: Colors.grey.shade200,
+        contentPadding: const EdgeInsets.symmetric(vertical: 18),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: BorderSide.none,
         ),
       ),
     );
