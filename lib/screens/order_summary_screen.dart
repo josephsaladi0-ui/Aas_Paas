@@ -81,8 +81,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                               // product image
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(8),
-                                child: Image.asset(
-                                  cartItem.product.image,
+                                child: cartItem.product.buildImage(
                                   height: 50,
                                   width: 50,
                                   fit: BoxFit.cover,

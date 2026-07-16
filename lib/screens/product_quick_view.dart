@@ -35,7 +35,7 @@ class ProductQuickView extends StatelessWidget {
                   ),
                 ),
                 padding: const EdgeInsets.all(30),
-                child: Image.asset(product.image, fit: BoxFit.contain),
+                child: product.buildImage(fit: BoxFit.contain),
               ),
               Positioned(
                 bottom: 0,

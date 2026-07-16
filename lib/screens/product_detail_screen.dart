@@ -27,7 +27,7 @@ class ProductDetailScreen extends StatelessWidget {
                   width: double.infinity,
                   color: Color(0xFF69B158),
                   padding: const EdgeInsets.all(30),
-                  child: Image.asset(product.image, fit: BoxFit.contain),
+                  child: product.buildImage(fit: BoxFit.contain),
                 ),
                 Positioned(
                   bottom: 0,

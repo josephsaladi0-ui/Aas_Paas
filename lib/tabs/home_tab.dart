@@ -5,6 +5,8 @@ import 'package:aas_paas/screens/store_detail_screen.dart';
 import 'package:aas_paas/utils/custom_page_route.dart';
 import 'package:flutter/material.dart';
 import 'package:aas_paas/theme/app_theme.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:aas_paas/models/product.dart';
 
 class HomeTab extends StatefulWidget {
   const HomeTab({super.key});
@@ -200,89 +202,112 @@ class _HomeTabState extends State<HomeTab> {
                   SizedBox(height: 12),
                   SizedBox(
                     height: 220,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
+                    child: StreamBuilder<QuerySnapshot>(
+                      stream: FirebaseFirestore.instance
+                          .collection('products')
+                          .snapshots(),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+                        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                          return const Center(child: Text('No products found'));
+                        }
 
-                      itemCount: MockData.groceries.length,
-                      itemBuilder: (BuildContext context, int index) {
-                        final product = MockData.groceries[index];
-                        return Container(
-                          width: 140,
-                          margin: EdgeInsets.only(right: 14),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          padding: EdgeInsets.all(10),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(10),
-                                  child: Image.asset(
-                                    product.image,
-                                    fit: BoxFit.cover,
-                                    width: double.infinity,
-                                  ),
-                                ),
+                        final products = snapshot.data!.docs.map((doc) {
+                          return Product.fromFirestore(
+                            doc.data() as Map<String, dynamic>,
+                            doc.id,
+                          );
+                        }).toList();
+
+                        return ListView.builder(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: products.length,
+                          itemBuilder: (BuildContext context, int index) {
+                            final product = products[index];
+                            return Container(
+                              width: 140,
+                              margin: EdgeInsets.only(right: 14),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(14),
                               ),
-                              SizedBox(height: 8),
-                              Text(
-                                product.name,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              Text(
-                                product.unit,
-                                style: TextStyle(
-                                  fontSize: 9,
-                                  color: AppColors.greyText,
-                                ),
-                              ),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                              padding: EdgeInsets.all(10),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  Expanded(
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: product.buildImage(
+                                        fit: BoxFit.cover,
+                                        width: double.infinity,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(height: 8),
                                   Text(
-                                    product.price,
+                                    product.name,
                                     style: TextStyle(
                                       fontSize: 11,
-                                      color: AppColors.orange,
-                                      fontWeight: FontWeight.bold,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
-                                  GestureDetector(
-                                    onTap: () {
-                                      showModalBottomSheet(
-                                        context: context,
-                                        isScrollControlled: true,
-                                        backgroundColor: Colors.transparent,
-                                        builder: (context) =>
-                                            ProductQuickView(product: product),
-                                      );
-                                    },
-
-                                    child: Container(
-                                      height: 22,
-                                      width: 22,
-                                      decoration: BoxDecoration(
-                                        color: AppColors.darkGreen,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: const Icon(
-                                        Icons.add,
-                                        color: Colors.white,
-                                        size: 16,
-                                      ),
+                                  Text(
+                                    product.unit,
+                                    style: TextStyle(
+                                      fontSize: 9,
+                                      color: AppColors.greyText,
                                     ),
+                                  ),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        product.price,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: AppColors.orange,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      GestureDetector(
+                                        onTap: () {
+                                          showModalBottomSheet(
+                                            context: context,
+                                            isScrollControlled: true,
+                                            backgroundColor: Colors.transparent,
+                                            builder: (context) =>
+                                                ProductQuickView(
+                                                  product: product,
+                                                ),
+                                          );
+                                        },
+                                        child: Container(
+                                          height: 22,
+                                          width: 22,
+                                          decoration: BoxDecoration(
+                                            color: AppColors.darkGreen,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: const Icon(
+                                            Icons.add,
+                                            color: Colors.white,
+                                            size: 16,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
-                            ],
-                          ),
+                            );
+                          },
                         );
                       },
                     ),
