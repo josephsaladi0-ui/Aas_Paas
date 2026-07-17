@@ -36,7 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
           top: false,
           child: Row(
             children: List.generate(navBtn.length, (index) {
-              return navButton(index);
+              return Expanded(child: navButton(index));
             }),
           ),
         ),
